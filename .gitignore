@@ -9,3 +9,10 @@ build/
 .ruff_cache/
 .coverage
 htmlcov/
+
+# Standardized Python / Rust / Test ignores
+.hypothesis/
+target/
+rust/target/
+*.so
+.env

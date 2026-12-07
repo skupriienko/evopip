@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrisk-evopip-kantian-audit"
+version = "1.0.0"
+description = "Zero-dependency Python supply-chain audit suite: PyRisk abandonment/bus-factor/blast-radius scorer, EvoPip Pareto-minimal safe SemVer upgrade solver, and Kantian Categorical-Imperative SPDX license reciprocity prover."
+readme = "README.md"
+authors = [
+    { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
+]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "LICENSE-COMMERCIAL.md"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Security",
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0.0",
+    "hypothesis>=6.100.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "hypothesis>=6.100.0",
+    "ruff>=0.4.0",
+    "mypy>=1.9.0",
+]
+
+[project.scripts]
+pyrisk-evopip-kantian-audit = "pyrisk_evopip_kantian_audit.cli:main"
+pyrisk-evopip-kantian-audit-mcp = "pyrisk_evopip_kantian_audit.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pyrisk_evopip_kantian_audit = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-W error"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+strict = true

@@ -5,8 +5,8 @@ import io
 import json
 from pathlib import Path
 
-from pyrisk_evopip_kantian_audit.cli import main as cli_main
-from pyrisk_evopip_kantian_audit.mcp_server import PROTOCOL_VERSION, run_stdio_server
+from evopip.cli import main as cli_main
+from evopip.mcp_server import PROTOCOL_VERSION, run_stdio_server
 
 
 def test_integration_cli_full_audit(tmp_path: Path, capsys: object) -> None:

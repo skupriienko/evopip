@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyrisk-evopip-kantian-audit"
-version = "1.0.0"
-description = "Zero-dependency Python supply-chain audit suite: PyRisk abandonment/bus-factor/blast-radius scorer, EvoPip Pareto-minimal safe SemVer upgrade solver, and Kantian Categorical-Imperative SPDX license reciprocity prover."
+name = "evopip"
+version = "1.0.1"
+description = "Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -41,20 +41,20 @@ dev = [
 ]
 
 [project.scripts]
-pyrisk-evopip-kantian-audit = "pyrisk_evopip_kantian_audit.cli:main"
-pyrisk-evopip-kantian-audit-mcp = "pyrisk_evopip_kantian_audit.mcp_server:main"
+evopip = "evopip.cli:main"
+evopip-mcp = "evopip.mcp_server:main"
 
 [project.urls]
 Homepage = "https://skupriienko.github.io/"
-Repository = "https://github.com/skupriienko/pyrisk-evopip-kantian-audit"
+Repository = "https://github.com/skupriienko/evopip"
 Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
-Issues = "https://github.com/skupriienko/pyrisk-evopip-kantian-audit/issues"
+Issues = "https://github.com/skupriienko/evopip/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-pyrisk_evopip_kantian_audit = ["py.typed"]
+evopip = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

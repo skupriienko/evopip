@@ -5,13 +5,13 @@ import io
 
 import pytest
 
-from pyrisk_evopip_kantian_audit import (
+from evopip import (
     PackageRiskInput,
     classify_spdx_expression,
     parse_semver,
     score_pyrisk,
 )
-from pyrisk_evopip_kantian_audit.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
+from evopip.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,7 @@
 """Mutation-style sensitivity tests verifying critical signal propagation."""
 from __future__ import annotations
 
-from pyrisk_evopip_kantian_audit import (
+from evopip import (
     LicenseNode,
     PackageRiskInput,
     UpgradeCandidate,

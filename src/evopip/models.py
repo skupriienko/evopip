@@ -1,4 +1,4 @@
-"""Typed data models for pyrisk-evopip-kantian-audit."""
+"""Typed data models for evopip."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

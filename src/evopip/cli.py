@@ -1,4 +1,4 @@
-"""Zero-dependency CLI for pyrisk-evopip-kantian-audit."""
+"""Zero-dependency CLI for evopip."""
 from __future__ import annotations
 
 import argparse
@@ -29,7 +29,7 @@ def _emit(payload: dict[str, Any], fmt: str) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="pyrisk-evopip-kantian-audit",
+        prog="evopip",
         description="PyRisk scorer, EvoPip SemVer solver, and Kantian License Guard.",
     )
     sub = parser.add_subparsers(dest="command", required=True)

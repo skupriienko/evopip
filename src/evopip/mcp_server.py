@@ -10,8 +10,8 @@ from .evopip import solve_evopip_upgrades_raw
 from .kantian import audit_kantian_licenses_raw
 from .pyrisk import score_pyrisk_raw
 
-SERVER_NAME = "pyrisk-evopip-kantian-audit-mcp"
-SERVER_VERSION = "1.0.0"
+SERVER_NAME = "evopip-mcp"
+SERVER_VERSION = "1.0.1"
 PROTOCOL_VERSION = "2026-07-28"
 MAX_STDIN_LINE_BYTES = 4_194_304
 

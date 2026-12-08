@@ -1,68 +1,81 @@
-# PyRisk EvoPip Kantian Audit
+# evopip
 
-Python supply-chain audit suite: abandonment/bus-factor risk scorer, Pareto-minimal SemVer upgrade solver, and Kantian SPDX license prover.
+[![CI](https://github.com/skupriienko/evopip/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/evopip/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
+![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-purple.svg)
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)
 
-[![CI](https://github.com/skupriienko/pyrisk-evopip-kantian-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/pyrisk-evopip-kantian-audit/actions/workflows/ci.yml) [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/) [![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-2ea44f.svg)](pyproject.toml) [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-6f42c1.svg)](https://modelcontextprotocol.io/) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Try Live](https://img.shields.io/badge/Try%20Live-skupriienko.github.io%2F%23ai--lab-ff69b4.svg)](https://skupriienko.github.io/#ai-lab)
+> Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover.
 
-## Why It Exists & First-Principles Architecture
+## Why It Exists
 
-Blindly running `pip install --upgrade` risks breaking APIs, while ignoring transitive SPDX licenses creates compliance debt. `pyrisk-evopip-kantian-audit` scores package abandonment, bus-factor, and blast-radius risk, solves Pareto-minimal safe SemVer upgrade waves, and proves Kantian categorical-imperative license reciprocity across your dependency graph.
-
-| Module | Responsibility |
-| :--- | :--- |
-| `pyrisk.py` | Dependency abandonment, bus-factor, and blast-radius risk scorer (`PyRiskReport`, `PackageRiskResult`) |
-| `evopip.py` | Pareto-minimal safe SemVer upgrade wave solver (`EvoPipPlan`, `UpgradeWave`) |
-| `kantian.py` | SPDX license reciprocity and obligation prover (`KantianAuditReport`, `KantianViolation`) |
-| `engine.py` | Unified supply-chain audit orchestrator |
-| `cli.py` | CLI with `score-risk`, `solve-upgrades`, `audit-licenses`, and `full-audit` |
-| `mcp_server.py` | Stdio JSON-RPC 2.0 MCP server (`2026-07-28`) |
+Blindly running `pip install -U` breaks production builds, while unvetted transitive dependencies introduce abandoned maintainers or copyleft license conflicts. `evopip` scores package abandonment and bus-factor risk, computes Pareto-minimal safe SemVer upgrade waves, proves SPDX license reciprocity, and emits a SHA-256 audit receipt.
 
 ## Installation
 
 ```bash
-pip install "git+https://github.com/skupriienko/pyrisk-evopip-kantian-audit.git"
+pip install -e . --no-build-isolation --no-deps
 ```
 
-## CLI Quickstart
+## Verified Quickstart
+
+Run the verified end-to-end example:
 
 ```bash
-python -m pyrisk_evopip_kantian_audit.cli score-risk deps.json --format json
-python -m pyrisk_evopip_kantian_audit.cli solve-upgrades upgrades.json --format json
-python -m pyrisk_evopip_kantian_audit.cli audit-licenses licenses.json --outbound Apache-2.0
-python -m pyrisk_evopip_kantian_audit.cli full-audit bundle.json
+python examples/quickstart.py
 ```
-
-## Python API Quickstart
 
 ```python
-from pyrisk_evopip_kantian_audit import (
-    PackageRiskInput,
-    LicenseNode,
-    SemVer,
-)
+from evopip import run_full_audit
 
-v = SemVer(1, 4, 2)
-node = LicenseNode(name="core-lib", spdx="MIT", dependencies=[])
+report = run_full_audit(
+    dependencies=[{"name": "httpx", "days_since_release": 45, "maintainers_count": 6, "dependents_count": 12, "cve_count": 0}],
+    upgrades=[{"name": "httpx", "current_version": "0.27.0", "target_version": "0.28.1", "risk_score": 0.1, "breaking_changes": 0}],
+    licenses=[{"name": "httpx", "license_expr": "BSD-3-Clause"}],
+    outbound_license="Apache-2.0",
+)
 ```
 
-## MCP Server Configuration
+## CLI & MCP Usage
 
-`pyrisk-evopip-kantian-audit` ships a zero-dependency stdio JSON-RPC 2.0 MCP server (`2026-07-28`) exposing: `pyrisk_score_dependencies`, `evopip_solve_upgrades`, `kantian_audit_licenses`, `supply_chain_full_audit`, `check_license_status`.
+```bash
+evopip --help
+evopip full-audit --input audit_input.json --outbound-license Apache-2.0
+```
+
+Stdio MCP server (`protocolVersion: 2026-07-28`):
 
 ```json
 {
   "mcpServers": {
-    "pyrisk-evopip-kantian-audit": {
-      "command": "pyrisk-evopip-kantian-audit-mcp",
+    "evopip": {
+      "command": "evopip-mcp",
       "args": []
     }
   }
 }
 ```
 
+## Technical Architecture & Specialist Reference
+
+- **`pyrisk.py`**: `score_pyrisk` / `score_pyrisk_raw` — Computes composite abandonment, maintainer concentration, CVE, and blast-radius risk.
+- **`evopip.py`**: `parse_semver`, `classify_bump`, and `solve_evopip_upgrades` — Plans topologically ordered, risk-bounded upgrade waves.
+- **`kantian.py`**: `classify_spdx_expression` and `audit_kantian_licenses` — Proves transitive SPDX license compatibility with an outbound license.
+- **`audit.py`**: `run_full_audit` — Combines all three engines and emits `audit_receipt_sha256`.
+- **`cli.py` & `mcp_server.py`**: 4 CLI subcommands (`score-risk`, `solve-upgrades`, `audit-licenses`, `full-audit`) and stdio MCP server (`protocolVersion: 2026-07-28`).
+
+See [`docs/spec.md`](docs/spec.md) for the full module and verification contract.
+
+## When NOT to Use
+
+Do not use `evopip` as an online PyPI index resolver or legal counsel; it evaluates structured dependency, version, and SPDX metadata deterministically offline.
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
+
 ## License
 
-Licensed under **Apache-2.0** (see [LICENSE](LICENSE)).
-
-- **Community Seed Tier:** Free for individuals, open-source projects, and organizations with `<200 employees` and `<$10M` annual revenue.
-- **Commercial & Enterprise SLA:** Organizations exceeding those thresholds or requiring priority support, custom integrations, or compliance SLAs should review [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md).
+Licensed under **Apache-2.0** for open-source and **Community Seed** use. See [`LICENSE`](LICENSE) and [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md).

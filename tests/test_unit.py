@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from pyrisk_evopip_kantian_audit import (
+from evopip import (
     LicenseNode,
     PackageRiskInput,
     UpgradeCandidate,

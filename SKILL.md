@@ -1,9 +1,9 @@
 ---
-name: pyrisk-evopip-kantian-audit
+name: evopip
 description: Zero-dependency Python supply-chain audit suite combining PyRisk abandonment/bus-factor/blast-radius scoring, EvoPip Pareto-minimal SemVer upgrade wave solving, and Kantian Categorical-Imperative SPDX license reciprocity proving.
 ---
 
-# pyrisk-evopip-kantian-audit
+# evopip
 
 Audit Python dependency graphs for maintainer abandonment, bus-factor concentration, transitive blast radius, safe SemVer upgrade sequencing, and SPDX license universalizability with zero runtime dependencies.
 
@@ -11,19 +11,19 @@ Audit Python dependency graphs for maintainer abandonment, bus-factor concentrat
 
 ```bash
 # Score dependency abandonment, bus-factor, and blast radius
-pyrisk-evopip-kantian-audit score-risk deps.json --format json
+evopip score-risk deps.json --format json
 
 # Solve Pareto-minimal SemVer upgrade waves
-pyrisk-evopip-kantian-audit solve-upgrades upgrades.json --format json
+evopip solve-upgrades upgrades.json --format json
 
 # Prove Kantian SPDX license reciprocity & attribution obligations
-pyrisk-evopip-kantian-audit audit-licenses licenses.json --outbound Apache-2.0
+evopip audit-licenses licenses.json --outbound Apache-2.0
 
 # Run all 3 engines and emit a canonical SHA-256 audit receipt
-pyrisk-evopip-kantian-audit full-audit manifest.json --outbound Apache-2.0
+evopip full-audit manifest.json --outbound Apache-2.0
 
 # Start MCP stdio JSON-RPC 2.0 server (protocol 2026-07-28)
-pyrisk-evopip-kantian-audit-mcp
+evopip-mcp
 ```
 
 ## Consolidated Capabilities

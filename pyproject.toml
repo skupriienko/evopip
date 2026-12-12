@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=75.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "evopip"
-version = "1.0.1"
+version = "1.0.2"
 description = "Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover."
 readme = "README.md"
 authors = [
@@ -36,8 +36,8 @@ test = [
 dev = [
     "pytest>=8.0.0",
     "hypothesis>=6.100.0",
-    "ruff>=0.4.0",
-    "mypy>=1.9.0",
+    "ruff>=0.11.0",
+    "mypy>=1.14.0",
 ]
 
 [project.scripts]

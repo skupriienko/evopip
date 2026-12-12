@@ -86,8 +86,8 @@ def test_evopip_topological_and_major_isolation() -> None:
 
 def test_evopip_cycle_detection() -> None:
     cands = (
-        UpgradeCandidate(name="a", current_version="1.0.0", target_version="1.0.1", depends_on=("b",)),
-        UpgradeCandidate(name="b", current_version="1.0.0", target_version="1.0.1", depends_on=("a",)),
+        UpgradeCandidate(name="a", current_version="1.0.0", target_version="1.0.2", depends_on=("b",)),
+        UpgradeCandidate(name="b", current_version="1.0.0", target_version="1.0.2", depends_on=("a",)),
     )
     with pytest.raises(ValueError, match="cycle"):
         solve_evopip_upgrades(cands)
@@ -137,7 +137,7 @@ def test_full_audit_receipt_determinism() -> None:
             {"name": "core", "days_since_release": 30, "maintainers_count": 4, "top_maintainer_commit_share": 0.4, "license": "MIT"},
         ],
         "upgrades": [
-            {"name": "core", "current_version": "1.0.0", "target_version": "1.0.1"},
+            {"name": "core", "current_version": "1.0.0", "target_version": "1.0.2"},
         ],
         "outbound_license": "Apache-2.0",
     }

@@ -1,4 +1,5 @@
 """#170 Evopip: Pareto-minimal safe SemVer upgrade sequence solver."""
+
 from __future__ import annotations
 
 import re

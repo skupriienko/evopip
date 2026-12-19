@@ -1,4 +1,5 @@
 """Fuzz tests for malformed SemVer, extreme telemetry, SPDX strings, and RPC inputs."""
+
 from __future__ import annotations
 
 import io

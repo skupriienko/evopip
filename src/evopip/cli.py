@@ -1,4 +1,5 @@
 """Zero-dependency CLI for evopip."""
+
 from __future__ import annotations
 
 import argparse
@@ -34,7 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_risk = sub.add_parser("score-risk", help="Score dependency abandonment, bus-factor, and blast radius.")
+    p_risk = sub.add_parser(
+        "score-risk", help="Score dependency abandonment, bus-factor, and blast radius."
+    )
     p_risk.add_argument("input", help="Path to JSON file or '-' for stdin.")
     p_risk.add_argument("--format", choices=("json", "text"), default="json")
 
@@ -42,12 +45,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_evo.add_argument("input", help="Path to JSON file or '-' for stdin.")
     p_evo.add_argument("--format", choices=("json", "text"), default="json")
 
-    p_kant = sub.add_parser("audit-licenses", help="Prove Kantian license reciprocity and obligations.")
+    p_kant = sub.add_parser(
+        "audit-licenses", help="Prove Kantian license reciprocity and obligations."
+    )
     p_kant.add_argument("input", help="Path to JSON file or '-' for stdin.")
     p_kant.add_argument("--outbound", default="Apache-2.0", help="Target outbound SPDX license.")
     p_kant.add_argument("--format", choices=("json", "text"), default="json")
 
-    p_full = sub.add_parser("full-audit", help="Run all 3 engines and emit a SHA-256 audit receipt.")
+    p_full = sub.add_parser(
+        "full-audit", help="Run all 3 engines and emit a SHA-256 audit receipt."
+    )
     p_full.add_argument("input", help="Path to JSON file or '-' for stdin.")
     p_full.add_argument("--outbound", default="Apache-2.0", help="Target outbound SPDX license.")
     p_full.add_argument("--format", choices=("json", "text"), default="json")
@@ -72,7 +79,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "audit-licenses":
         items = data["nodes"] if isinstance(data, dict) else data
-        _emit(audit_kantian_licenses_raw(items, outbound_license=str(args.outbound)), str(args.format))
+        _emit(
+            audit_kantian_licenses_raw(items, outbound_license=str(args.outbound)), str(args.format)
+        )
         return 0
 
     if args.command == "full-audit":

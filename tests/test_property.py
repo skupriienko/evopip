@@ -1,4 +1,5 @@
 """Property-based tests for PyRisk, EvoPip, and Kantian License Guard."""
+
 from __future__ import annotations
 
 import random

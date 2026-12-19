@@ -1,4 +1,5 @@
 """Zero-dependency Python supply-chain audit suite: PyRisk + EvoPip + Kantian License Guard."""
+
 from __future__ import annotations
 
 from .audit import run_full_audit

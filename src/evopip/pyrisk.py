@@ -1,4 +1,5 @@
 """#167 PyRisk: dependency abandonment, maintainer bus-factor & blast-radius scorer."""
+
 from __future__ import annotations
 
 import math

@@ -31,8 +31,24 @@ python examples/quickstart.py
 from evopip import run_full_audit
 
 report = run_full_audit(
-    dependencies=[{"name": "httpx", "days_since_release": 45, "maintainers_count": 6, "dependents_count": 12, "cve_count": 0}],
-    upgrades=[{"name": "httpx", "current_version": "0.27.0", "target_version": "0.28.1", "risk_score": 0.1, "breaking_changes": 0}],
+    dependencies=[
+        {
+            "name": "httpx",
+            "days_since_release": 45,
+            "maintainers_count": 6,
+            "dependents_count": 12,
+            "cve_count": 0,
+        }
+    ],
+    upgrades=[
+        {
+            "name": "httpx",
+            "current_version": "0.27.0",
+            "target_version": "0.28.1",
+            "risk_score": 0.1,
+            "breaking_changes": 0,
+        }
+    ],
     licenses=[{"name": "httpx", "license_expr": "BSD-3-Clause"}],
     outbound_license="Apache-2.0",
 )

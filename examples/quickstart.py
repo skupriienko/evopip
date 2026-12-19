@@ -1,4 +1,5 @@
 """Quickstart example for evopip: PyRisk scoring, EvoPip upgrade waves, and Kantian license audit."""
+
 from __future__ import annotations
 
 import json
@@ -52,13 +53,18 @@ def main() -> None:
     assert "evopip" in report
     assert "kantian" in report
 
-    print(json.dumps({
-        "audit_receipt_sha256": report["audit_receipt_sha256"][:16],
-        "overall_status": report["overall_status"],
-        "pyrisk_count": len(report["pyrisk"].get("packages", [])),
-        "upgrade_waves": len(report["evopip"].get("waves", [])),
-        "kantian_universalizable": report["kantian"].get("universalizable"),
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "audit_receipt_sha256": report["audit_receipt_sha256"][:16],
+                "overall_status": report["overall_status"],
+                "pyrisk_count": len(report["pyrisk"].get("packages", [])),
+                "upgrade_waves": len(report["evopip"].get("waves", [])),
+                "kantian_universalizable": report["kantian"].get("universalizable"),
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """#260 Kantian License Guard: Categorical-Imperative reciprocity, copyleft taint & attribution prover."""
+
 from __future__ import annotations
 
 import re
@@ -79,7 +80,9 @@ def classify_spdx_expression(expr: str) -> ReciprocityTier:
     return _SPDX_TIERS.get(token, "unknown")
 
 
-def _is_universalizable(dep_tier: ReciprocityTier, dep_expr: str, outbound: str) -> tuple[bool, str]:
+def _is_universalizable(
+    dep_tier: ReciprocityTier, dep_expr: str, outbound: str
+) -> tuple[bool, str]:
     """Check Kantian Universalizability between a dependency tier and outbound license."""
     out_tier = classify_spdx_expression(outbound)
     out_upper = outbound.strip().upper()
@@ -100,9 +103,7 @@ def _is_universalizable(dep_tier: ReciprocityTier, dep_expr: str, outbound: str)
 
     if out_tier == "proprietary":
         if dep_tier in {"strong_copyleft", "network_copyleft"}:
-            return False, (
-                f"{dep_expr} ({dep_tier}) taints proprietary distribution {outbound}."
-            )
+            return False, (f"{dep_expr} ({dep_tier}) taints proprietary distribution {outbound}.")
         return True, ""
 
     if out_tier == "strong_copyleft":
@@ -208,7 +209,9 @@ def audit_kantian_licenses(
     for node in sorted(nodes, key=lambda n: n.name):
         own_tier = base_tiers[node.name]
         eff_tier = effective_tiers[node.name]
-        ok, reason = _is_universalizable(eff_tier, by_name[taint_source[node.name]].license_expr, outbound_license)
+        ok, reason = _is_universalizable(
+            eff_tier, by_name[taint_source[node.name]].license_expr, outbound_license
+        )
         if not ok:
             violations.append(
                 KantianViolation(

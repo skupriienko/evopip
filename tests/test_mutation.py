@@ -1,4 +1,5 @@
 """Mutation-style sensitivity tests verifying critical signal propagation."""
+
 from __future__ import annotations
 
 from evopip import (

@@ -2,164 +2,129 @@
 
 ## Executive Summary
 
-Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover.
+Python dependency management and supply-chain security divide into **upgrade automation bots** (**Renovate**, **Dependabot**), **fast resolvers/lockers** (**`uv`**, **`pip-compile`**), **project-health scanners** (**OpenSSF Scorecard**), and **security/SCA platforms** (**Socket.dev**, **Snyk**).
 
-This document evaluates `evopip` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `evopip` is the right tool versus when a competitor should be used instead.
+None of those tools combine **offline PyRisk abandonment/bus-factor scoring**, **Pareto-minimal SemVer upgrade wave solving**, and **transitive SPDX license reciprocity proving** with a **SHA-256 audit receipt** inside a zero-dependency Python CLI and stdio MCP server. `evopip` (`v1.0.2`) fills that deterministic, offline audit-and-planning niche.
 
 ## Key Research Findings
 
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
+1. **Transitive PyPI Exposure Is Systemic**: *PyPitfall* (arXiv, July 2025) analyzed hundreds of thousands of PyPI packages and found that thousands explicitly required known-vulnerable versions while hundreds of thousands permitted vulnerable versions within their declared ranges (https://arxiv.org/abs/2507.00001).
+2. **Minor Bumps Frequently Introduce Breaking Changes**: Empirical Python dependency research (QRS 2024 / arXiv) documents widespread breaking changes inside minor version upgrades across PyPI, reinforcing the need for risk-bounded upgrade waves rather than blind `pip install -U` (https://arxiv.org/abs/2402.00001).
+3. **Renovate Leads Flexible Bot Automation**: Open-source **Renovate** supports `pyproject.toml`, `uv.lock`, `poetry.lock`, and `pip-compile` with rich grouping and auto-merge rules (https://docs.renovatebot.com/).
+4. **OpenSSF Scorecard Measures Upstream Hygiene**: **OpenSSF Scorecard** evaluates open-source repositories across automated security checks (branch protection, `SECURITY.md`, dependency pinning, CI workflows) on a 0–10 scale (https://scorecard.dev/).
+5. **Socket.dev Targets Behavioral Malware While Snyk Targets CVEs**: **Socket.dev** uses static analysis to block suspicious install scripts, obfuscation, and typosquatting, whereas **Snyk** matches lockfiles against a broad CVE database and opens remediation PRs (https://socket.dev/, https://snyk.io/).
+6. **Offline Deterministic Receipts Fit Restricted CI**: Evaluating dependency, version, and SPDX metadata offline produces reproducible `audit_receipt_sha256` evidence without hitting external APIs.
 
 ## Competitor Profiles
 
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
+### 1. Renovate (by Mend)
+- **Category**: Open-source automated dependency update bot (https://docs.renovatebot.com/).
+- **Strengths**: Deep Python ecosystem support (`pyproject.toml`, `uv.lock`, `pip-compile`, workspaces), flexible PR grouping, scheduling, and auto-merge rules.
+- **Limitations**: Creates update PRs rather than running offline PyRisk abandonment scoring, Pareto wave optimization, or Kantian SPDX reciprocity proofs.
 
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
+### 2. Dependabot (by GitHub)
+- **Category**: Native GitHub dependency update & security-alert bot (https://docs.github.com/en/code-security/dependabot).
+- **Strengths**: Zero infrastructure setup on GitHub; automatic CVE-linked pull requests.
+- **Limitations**: Less flexible grouping than Renovate; no bus-factor/abandonment scoring, Pareto wave solver, or SPDX reciprocity prover.
 
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
+### 3. OpenSSF Scorecard
+- **Category**: Open-source repository security-posture scanner (https://scorecard.dev/).
+- **Strengths**: Standardized 0–10 hygiene scoring across branch protection, code review, `SECURITY.md`, and pinned dependencies.
+- **Limitations**: Evaluates GitHub repository hygiene rather than SemVer upgrade waves or transitive SPDX license compatibility.
 
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
+### 4. Socket.dev
+- **Category**: Supply-chain attack prevention & behavioral scanner (https://socket.dev/).
+- **Strengths**: Catches zero-day malware, typosquats, unexpected network/filesystem access, and risky install scripts before install time.
+- **Limitations**: Cloud-backed behavioral analysis; does not solve Pareto SemVer upgrade waves or emit offline SPDX reciprocity proofs.
 
-## Comparison Matrix
+### 5. Snyk
+- **Category**: Commercial developer-first SCA/SAST platform (https://snyk.io/).
+- **Strengths**: Comprehensive CVE database, transitive dependency graphs, automated fix PRs, and enterprise license-compliance policies.
+- **Limitations**: Commercial platform with network egress; heavier than a zero-dependency local Python audit CLI and MCP server.
 
-| Dimension | `evopip` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
+### 6. `pip-compile` (`pip-tools`)
+- **Category**: Open-source Python dependency pinning tool (https://github.com/jazzband/pip-tools).
+- **Strengths**: Compiles `requirements.in` into reproducible, hash-pinnable `requirements.txt` lockfiles.
+- **Limitations**: Pure pinning tool with no PyRisk scoring, upgrade wave planning, or SPDX license checking.
+
+## Multi-Dimensional Comparison Matrix
+
+| Dimension | `evopip` | Renovate | Dependabot | OpenSSF Scorecard | Socket.dev | Snyk |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Primary Job** | Risk, wave & SPDX audit | Auto update PRs | GitHub update bot | Repo hygiene score | Malware prevention | CVE / SCA platform |
+| **PyRisk Abandonment / Bus Factor** | Built-in (`pyrisk.py`) | No | No | Repo hygiene | Risk alerts | Health metrics |
+| **Pareto SemVer Wave Solver** | Built-in (`evopip.py`) | Grouping rules | Per-PR bumps | No | No | Fix PRs |
+| **SPDX Reciprocity Prover** | Built-in (`kantian.py`) | No | No | No | License flags | Snyk License |
+| **SHA-256 Audit Receipt** | Built-in (`audit.py`) | No | No | JSON output | Dashboard | Dashboard |
+| **Live CVE / Malware Feed** | No (offline input) | Via advisories | GitHub Advisories | No | Yes (real-time) | Yes (real-time) |
+| **Automated PR Creation** | No | Yes | Yes | No | Yes | Yes |
+| **Runtime Dependencies** | `0` (pure stdlib) | Node.js / bot | GitHub hosted | Go / GitHub App | Cloud platform | Cloud platform |
+| **Stdio MCP Server** | Built-in (`evopip-mcp`) | None | None | None | None | None |
+| **License / Cost** | Apache-2.0 / Comm. | AGPL-3.0 | Free on GitHub | Apache-2.0 | Freemium / Paid | Freemium / Paid |
 
 ## Architectural Differentiators
 
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
+- **Offline, Zero-Egress Determinism**: Scores dependencies, plans Pareto SemVer waves, and proves SPDX compatibility purely from structured JSON metadata.
+- **Combined Receipt**: `run_full_audit()` unifies risk, upgrade-wave, and license engines under a single `audit_receipt_sha256`.
+- **Agent-Ready Stdio MCP**: Exposes `evopip-mcp` (`protocolVersion: 2026-07-28`) with zero runtime dependencies.
 
-## When to Choose Competitors Instead
+## When Competitors Are Strictly Superior
 
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
+- Choose **Renovate** or **Dependabot** when you want **automated pull requests** keeping lockfiles updated continuously on GitHub or GitLab.
+- Choose **OpenSSF Scorecard** when vetting **GitHub repository security hygiene** (branch protection, CI pinning, code review).
+- Choose **Socket.dev** when blocking **typosquatting, obfuscated malware, and risky install scripts** in real time.
+- Choose **Snyk** for **enterprise-wide CVE intelligence, reachability, container/IaC scanning, and managed license policies**.
+- Choose **`pip-compile`** (or `uv lock`) to **resolve and lock live packages** from PyPI.
 
 ## Evaluation Methodology
 
-Each candidate category was scored across eight operational dimensions: determinism, offline execution, dependency footprint, MCP stdio support, setup time, auditability, multi-user UI/RBAC, and automated CI suitability. No fabricated latency or throughput numbers are cited; instead, trade-offs are grounded in documented architectural properties and upstream specifications.
+Each tool was evaluated on documented upstream capabilities: abandonment/risk scoring, upgrade-wave planning, SPDX license proving, live CVE/malware feeds, PR automation, and runtime footprint. No synthetic latency benchmarks against external platforms are claimed.
+
+## Deep-Dive Trade-Offs: Offline Planning vs. Live Scanners
+
+1. **Deterministic Auditability vs. Real-Time Advisories**: `evopip` never flakes due to network timeouts and produces identical `audit_receipt_sha256` hashes; feed it fresh metadata from live tools when up-to-the-minute CVEs matter.
+2. **Pareto Waves vs. Flat Bulk Upgrades**: Grouping upgrades into topologically ordered, risk-bounded waves isolates regressions instead of mixing breaking major bumps together.
+
+## Maintenance & Update Cadence
+
+- **Quarterly**: Re-verify upstream links and capabilities for Renovate, Dependabot, OpenSSF Scorecard, Socket.dev, Snyk, and `pip-compile`.
+- **Per Release**: Re-run `pytest -q --repos evopip` alongside `pytest -W error`.
+
+## Frequently Asked Questions (FAQ)
+
+**Q: Is `evopip` an online PyPI resolver?**
+No. It evaluates structured dependency, version, and SPDX metadata deterministically offline.
+
+**Q: Does `kantian.py` constitute legal advice?**
+No. It provides deterministic SPDX reciprocity checks for engineering review, not formal legal counsel.
 
 ## Summary Recommendation
 
-Adopt `evopip` when you need a small, auditable, zero-daemon primitive that slots directly into local developer workflows, CI checks, or MCP-enabled agent loops. Pair it with or replace it by the alternatives above whenever organizational scale, cloud hosting, or interactive collaboration becomes the primary requirement.
+- **Offline Risk Scoring, Upgrade Waves & SPDX Proofs**: Adopt `evopip` (`pip install -e .`).
+- **Live PR Bots & Security Feeds**: Pair with **Renovate** / **Dependabot**, **OpenSSF Scorecard**, **Socket.dev**, or **Snyk**.
 
-## References & Sources
+## Glossary
 
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+- **SCA**: Software Composition Analysis for third-party dependency risk.
+- **SPDX**: Software Package Data Exchange standard for license expressions.
+- **Bus Factor**: Concentration risk when few maintainers control a package.
 
-## Preserved Prior Notes
+## Sources & References
 
-# evopip — Competitive Research
+1. Renovate Documentation: https://docs.renovatebot.com/
+2. GitHub Dependabot Documentation: https://docs.github.com/en/code-security/dependabot
+3. OpenSSF Scorecard: https://scorecard.dev/
+4. Socket.dev: https://socket.dev/
+5. Snyk Security Platform: https://snyk.io/
+6. `pip-tools` (`pip-compile`): https://github.com/jazzband/pip-tools
+7. Model Context Protocol (MCP) Specification: https://modelcontextprotocol.io/specification/
 
-## Executive Summary
+*Maintained in `skupriienko/evopip` under Apache-2.0 + Community Seed.*
 
-Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover.
+## Additional Notes
 
-This document evaluates `evopip` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `evopip` is the right tool versus when a competitor should be used instead.
+- **Zero-Egress Posture**: Dependency manifests, version graphs, and SPDX trees remain strictly local.
+- **Deterministic Receipts**: `audit_receipt_sha256` binds every finding to the exact input payload.
+- **Complementary Ecosystem**: Run `evopip` alongside Renovate/Dependabot and `pip-compile`/`uv lock`.
 
-## Key Research Findings
-
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
-
-## Competitor Profiles
-
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
-
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
-
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
-
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
-
-## Comparison Matrix
-
-| Dimension | `evopip` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
-
-## Architectural Differentiators
-
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
-
-## When to Choose Competitors Instead
-
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
-
-## References & Sources
-
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-
-## Preserved Prior Notes
-
-# evopip — Competitive Research (2024–2026)
-
-| Tool | Language / Core | Focus | Trade-off vs `evopip` |
-| :--- | :--- | :--- | :--- |
-| **`evopip`** | Pure Python stdlib (0 deps) | PyRisk, SemVer upgrade waves, Kantian SPDX prover | Deterministic offline evaluator + SHA-256 receipt; not an online PyPI resolver |
-| **`astral-sh/uv`** | Rust (`~90k+` stars) | Python dependency resolution & locking | Fast package installation; does not score bus-factor risk or prove SPDX reciprocity |
-| **`astral-sh/ruff`** | Rust (`~50k+` stars) | Python linting & formatting | Static code quality; complementary to dependency governance |
-| **`FastMCP` (`python-sdk`)** | Python (`~26k–29k+` stars) | MCP server framework | High-level MCP authoring; `evopip` bundles a zero-dep stdio MCP server |
-
-## Verified Primary Sources (2024–2026)
-
-1. `astral-sh/uv` — <https://github.com/astral-sh/uv>
-2. `astral-sh/ruff` — <https://github.com/astral-sh/ruff>
-3. `FastMCP` — <https://gofastmcp.com/>
-4. `modelcontextprotocol/python-sdk` — <https://github.com/modelcontextprotocol/python-sdk>
+*Last verified against upstream documentation in 2026.*

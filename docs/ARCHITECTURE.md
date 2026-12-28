@@ -1,175 +1,111 @@
 # evopip — Architecture
 
-## Overview
+## 1. Architectural Overview
 
-Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover.
+`evopip` (`v1.0.2`) is a zero-runtime-dependency, offline Python dependency risk scorer, Pareto-minimal SemVer upgrade wave solver, and transitive SPDX license reciprocity prover built solely on Python 3.10+ standard library modules (`dependencies = []`). It unifies three deterministic analysis engines under `run_full_audit()`, emitting a tamper-evident `audit_receipt_sha256` across a typed Python API, 4-subcommand CLI (`evopip`), and stdio JSON-RPC 2.0 MCP server (`evopip-mcp`, `protocolVersion: 2026-07-28`).
 
-`evopip` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
+## 2. Processing Pipeline Diagram
 
 ```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
++-----------------------------------------------------------------------------+
+|                         evopip (Python 3.10+ stdlib)                        |
+|                                                                             |
+|  audit_input.json (dependencies + upgrades + licenses + outbound_license)   |
+|                                     |                                       |
+|                                     v                                       |
+|  [audit.py]   run_full_audit() Orchestrator                                 |
+|                                     |                                       |
+|         +---------------------------+---------------------------+           |
+|         v                           v                           v           |
+|  [pyrisk.py]                 [evopip.py]                 [kantian.py]       |
+|  score_pyrisk() /            parse_semver()              classify_spdx_     |
+|  score_pyrisk_raw()          classify_bump()             expression()       |
+|  - abandonment / days        solve_evopip_upgrades()     audit_kantian_     |
+|  - maintainer bus-factor     - topological wave order    licenses()         |
+|  - CVE & blast radius        - Pareto risk-bounded       - reciprocity proof|
+|         |                           |                           |           |
+|         +---------------------------+---------------------------+           |
+|                                     v                                       |
+|  Deterministic Report + `audit_receipt_sha256`                              |
+|                                     |                                       |
+|         +---------------------------+---------------------------+           |
+|         v                                                       v           |
+|  [cli.py]  score-risk | solve-upgrades |                 [mcp_server.py]    |
+|            audit-licenses | full-audit                    2026-07-28 stdio  |
++-----------------------------------------------------------------------------+
 ```
 
-## Module Layout
+## 3. Source Module Map (`src/evopip/`)
 
-| Layer | Responsibility | Key Invariant |
+| Module | Primary Responsibility | Key Contracts / Guarantees |
 | :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
+| `pyrisk.py` | `score_pyrisk` / `score_pyrisk_raw` | Abandonment, maintainer concentration, CVE & blast-radius scoring |
+| `evopip.py` | `parse_semver`, `classify_bump`, `solve_evopip_upgrades` | Topologically ordered, risk-bounded Pareto upgrade waves |
+| `kantian.py` | `classify_spdx_expression`, `audit_kantian_licenses` | Proves transitive SPDX compatibility with `outbound_license` |
+| `audit.py` | `run_full_audit` orchestrator | Combines all three engines + emits `audit_receipt_sha256` |
+| `cli.py` | CLI entrypoint (`evopip`) | `score-risk`, `solve-upgrades`, `audit-licenses`, `full-audit` |
+| `mcp_server.py` | Stdio JSON-RPC 2.0 MCP server (`evopip-mcp`) | Protocol `2026-07-28`; bounded stdio framing |
 
-## Safety & Determinism Invariants
+## 4. Core Capabilities
 
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
+1. **PyRisk Abandonment & Blast-Radius Scorer (`pyrisk.py`)**: Quantifies risk from `days_since_release`, `maintainers_count` (bus factor), `dependents_count`, and `cve_count`.
+2. **Pareto SemVer Upgrade Wave Solver (`evopip.py`)**: Parses SemVer strings, classifies patch/minor/major bumps, and groups upgrades into topologically ordered, risk-bounded waves.
+3. **Kantian SPDX Reciprocity Prover (`kantian.py`)**: Parses SPDX expressions and checks whether every transitive dependency is compatible with the project's `outbound_license`.
+4. **Combined SHA-256 Receipt (`audit.py`)**: Produces reproducible JSON reports sealed with `audit_receipt_sha256`.
 
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+## 5. Core Design Invariants
 
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
+1. **Zero Runtime Dependencies**: `pyproject.toml` declares `dependencies = []` — runs on Python 3.10+ stdlib.
+2. **Strict Typing**: Configured with `mypy --strict` and `ruff` across `src/evopip`.
+3. **Deterministic Offline Execution**: Identical JSON metadata always produces identical waves, license verdicts, and SHA-256 receipts.
+4. **Zero Network Egress**: Does not hit PyPI, GitHub, or external advisory databases during evaluation.
+
+## 6. AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+
+| ID | Failure Mode | Potential Effect | S | O | D | RPN | Mitigation & Control |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
+| F1 | Non-SemVer version string supplied | Parse failure in `parse_semver` | 5 | 3 | 1 | 15 | Explicit validation & structured error reporting |
+| F2 | Missing `days_since_release` or CVE count | Skewed PyRisk score | 6 | 3 | 2 | 36 | Typed input contract in `pyrisk.py` |
+| F3 | Unrecognized SPDX expression | Undetected copyleft incompatibility | 8 | 2 | 2 | 32 | Conservative handling in `classify_spdx_expression` |
+| F4 | Expected live PyPI index resolution | Stale offline metadata | 5 | 2 | 1 | 10 | Explicit non-goal under `When NOT to Use` |
+| F5 | Mistaking license check for legal advice | Unreviewed commercial distribution | 9 | 1 | 2 | 18 | Explicit non-goal: deterministic heuristic, not counsel |
+| F6 | Broken wave ordering on upgrade graph | Cascading build break | 7 | 2 | 1 | 14 | Topological ordering in `solve_evopip_upgrades` |
 
-## Deployment & Operational Model
+## 7. CLI & MCP Integration Surface
 
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`evopip-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
+- **Full Audit**: `evopip full-audit --input audit_input.json --outbound-license Apache-2.0`.
+- **Single-Engine Commands**: `score-risk`, `solve-upgrades`, and `audit-licenses`.
+- **MCP Server**: `evopip-mcp` (`protocolVersion: 2026-07-28`) over stdio JSON-RPC 2.0.
 
-## Verification Checklist
+## 8. Verification & Quality Gates
 
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
+- **Test Suite**: `pytest -W error` (with Hypothesis property-based tests)
+- **Lint & Strict Typing**: `ruff check` and `mypy --strict`
+- **Runnable Example**: `python examples/quickstart.py`
+- **Related Docs**: `docs/spec.md`, `docs/COMPETITIVE_RESEARCH.md`
 
-## References
+## 9. Scope Boundaries
 
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
+`evopip` is **not** an online PyPI index resolver (like `pip` or `uv`), **not** a live CVE feed, and **not** legal counsel. It evaluates structured dependency, version, and SPDX metadata deterministically offline.
 
-## Preserved Prior Notes
+## 10. Operational Notes
 
-# evopip — Architecture
+- Pair `evopip` with `uv lock` or `pip-compile` to generate pinned metadata inputs before auditing.
+- Archive `audit_receipt_sha256` alongside release artifacts for reproducible supply-chain evidence.
+- See `LICENSE` and `LICENSE-COMMERCIAL.md` for Apache-2.0 + Community Seed terms.
 
-## Overview
+## 11. Glossary
 
-Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover.
+- **Bus Factor**: Risk concentration when very few maintainers control a critical package.
+- **Pareto Wave**: Upgrade batch balancing risk minimization against forward version progress.
+- **SPDX**: Software Package Data Exchange standard for machine-readable license expressions.
+- **SemVer**: Semantic Versioning (`MAJOR.MINOR.PATCH`).
 
-`evopip` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
+*Verified for `evopip` `v1.0.2` (`Apache-2.0` + Community Seed).*
 
-## High-Level Pipeline
+## 12. Related Specifications
 
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`evopip-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# evopip — Architecture
-
-`evopip` evaluates dependency abandonment and blast-radius risk (`PyRisk`), computes Pareto-minimal safe SemVer upgrade waves, proves transitive SPDX license reciprocity, and emits a SHA-256 audit receipt with zero runtime dependencies.
-
-## System Topology
-
-```text
-Structured JSON (dependencies, upgrades, licenses, outbound_license)
-  -> pyrisk.py (score_pyrisk / score_pyrisk_raw)
-  -> evopip.py (parse_semver, classify_bump, solve_evopip_upgrades)
-  -> kantian.py (classify_spdx_expression, audit_kantian_licenses)
-  -> audit.py (run_full_audit + audit_receipt_sha256)
-  -> CLI (4 subcommands) / Stdio MCP Server (MCP 2026-07-28)
-```
-
-## Failure Modes & Mitigations (FMEA)
-
-| Failure Mode | Impact | Mitigation |
-| :--- | :--- | :--- |
-| Blind `pip install -U` | Breaking production upgrade | Topologically ordered, risk-bounded upgrade waves |
-| Abandoned/single-maintainer dep | Unpatched CVE exposure | Composite PyRisk abandonment & bus-factor score |
-| Copyleft license incompatibility | Outbound license violation | Offline Kantian SPDX reciprocity proof |
-| Tampered or unverified audit | Compliance gap | Deterministic `audit_receipt_sha256` |
-
-See also: [spec.md](spec.md) and [COMPETITIVE_RESEARCH.md](COMPETITIVE_RESEARCH.md).
+- Technical specification: `docs/spec.md`
+- Competitive comparison: `docs/COMPETITIVE_RESEARCH.md`
+- Example walkthrough: `examples/quickstart.py`
+- License terms: `LICENSE` and `LICENSE-COMMERCIAL.md`

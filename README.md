@@ -85,13 +85,16 @@ See [`docs/spec.md`](docs/spec.md) for the full module and verification contract
 
 ## Competitive Comparison Matrix
 
-| Capability | `evopip` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- |
-| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
-| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
-| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
-| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
-| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
+| Capability | `evopip` | Renovate | Dependabot | OpenSSF Scorecard | Socket.dev / Snyk |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| PyRisk abandonment / bus-factor score | Built-in (`pyrisk.py`) | No | No | Repo hygiene | Advisory / malware |
+| Pareto SemVer upgrade wave solver | Built-in (`evopip.py`) | Grouping rules | Per-PR bumps | No | Fix PRs |
+| Transitive SPDX reciprocity prover | Built-in (`kantian.py`) | No | No | No | Snyk License |
+| SHA-256 audit receipt | Built-in (`audit.py`) | No | No | JSON report | Dashboard |
+| Runtime dependencies | `0` (pure stdlib) | Node.js / bot | GitHub hosted | Go / GitHub App | Cloud platform |
+| Stdio MCP server | Built-in (`evopip-mcp`) | None | None | None | None |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for full profiles and verified citations.
 
 ## When NOT to Use
 

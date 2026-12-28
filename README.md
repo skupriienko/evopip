@@ -9,8 +9,7 @@
 
 > Stop guessing which dependency upgrades break builds or violate licenses: PyRisk abandonment/blast-radius scorer, Pareto-minimal SemVer upgrade wave solver, and Kantian SPDX reciprocity prover.
 
-## Why It Exists
-
+## The Problem
 Blindly running `pip install -U` breaks production builds, while unvetted transitive dependencies introduce abandoned maintainers or copyleft license conflicts. `evopip` scores package abandonment and bus-factor risk, computes Pareto-minimal safe SemVer upgrade waves, proves SPDX license reciprocity, and emits a SHA-256 audit receipt.
 
 ## Installation
@@ -19,7 +18,7 @@ Blindly running `pip install -U` breaks production builds, while unvetted transi
 pip install -e . --no-build-isolation --no-deps
 ```
 
-## Verified Quickstart
+## Quickstart
 
 Run the verified end-to-end example:
 
@@ -83,6 +82,16 @@ Stdio MCP server (`protocolVersion: 2026-07-28`):
 - **`cli.py` & `mcp_server.py`**: 4 CLI subcommands (`score-risk`, `solve-upgrades`, `audit-licenses`, `full-audit`) and stdio MCP server (`protocolVersion: 2026-07-28`).
 
 See [`docs/spec.md`](docs/spec.md) for the full module and verification contract.
+
+## Competitive Comparison Matrix
+
+| Capability | `evopip` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| :--- | :--- | :--- | :--- | :--- |
+| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
+| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
+| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
+| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
+| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
 
 ## When NOT to Use
 
